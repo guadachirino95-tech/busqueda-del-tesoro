@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Búsqueda del Tesoro</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <h1>💎 Búsqueda del Tesoro 💎</h1>
+
+  <div id="juego">
+    <div id="mapa"></div>
+    <p id="mensaje">Haz clic en el mapa para encontrar el tesoro escondido.</p>
+    <button id="reiniciar">🔁 Nuevo juego</button>
+  </div>
+
+  <div id="confeti-container"></div>
+
+  <!-- Audios con pre-carga -->
+  <audio id="aplausos" src="https://www.soundjay.com/human/applause-01.mp3" preload="auto"></audio>
+  <audio id="click" src="https://www.soundjay.com/button/sounds/button-16.mp3" preload="auto"></audio>
+
+  <script>
+    const mapa = document.getElementById("mapa");
+    const mensaje = document.getElementById("mensaje");
+    const reiniciarBtn = document.getElementById("reiniciar");
+    const confetiContainer = document.getElementById("confeti-container");
+    const sonidoAplausos = document.getElementById("aplausos");
+    const sonidoClick = document.getElementById("click");
+
+    // Pre-cargar sonidos
+    sonidoAplausos.load();
+    sonidoClick.load();
+    sonidoAplausos.volume = 1.0;
+    sonidoClick.volume = 1.0;
+
+    const filas = 6;
+    const columnas = 6;
+    let tesoroFila, tesoroColumna, intentos = 0;
+
+    function crearMapa() {
+      mapa.innerHTML = "";
+      for (let f = 0; f < filas; f++) {
+        for (let c = 0; c < columnas; c++) {
+          const casilla = document.createElement("div");
+          casilla.classList.add("casilla");
+          casilla.dataset.fila = f;
+          casilla.dataset.columna = c;
+          mapa.appendChild(casilla);
+        }
+      }
+      agregarEventos();
+    }
+
+    function colocarTesoro() {
+      tesoroFila = Math.floor(Math.random() * filas);
+      tesoroColumna = Math.floor(Math.random() * columnas);
+      intentos = 0;
+      mensaje.textContent = "Busca el tesoro escondido 💰";
+    }
+
+    function agregarEventos() {
+      const casillas = document.querySelectorAll(".casilla");
+      casillas.forEach(casilla => {
+        casilla.addEventListener("click", () => {
+          const fila = parseInt(casilla.dataset.fila);
+          const columna = parseInt(casilla.dataset.columna);
+          intentos++;
+
+          if (fila === tesoroFila && columna === tesoroColumna) {
+            casilla.classList.add("tesoro");
+            mensaje.textContent = `🎉 ¡Encontraste el tesoro en ${intentos} intentos! 🎉`;
+            lanzarConfeti();
+            sonidoAplausos.currentTime = 0;
+            sonidoAplausos.play();
+          } else {
+            casilla.classList.add("vacio");
+            mensaje.textContent = `Nada aquí... intento ${intentos}`;
+            sonidoClick.currentTime = 0;
+            sonidoClick.play();
+          }
+        });
+      });
+    }
+
+    function lanzarConfeti() {
+      confetiContainer.innerHTML = "";
+      for (let i = 0; i < 60; i++) {
+        const confeti = document.createElement("div");
+        confeti.classList.add("confeti");
+        confeti.style.left = Math.random() * 100 + "vw";
+        confeti.style.animationDelay = Math.random() * 2 + "s";
+        confeti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 70%)`;
+        confetiContainer.appendChild(confeti);
+      }
+      setTimeout(() => confetiContainer.innerHTML = "", 4000);
+    }
+
+    reiniciarBtn.addEventListener("click", () => {
+      crearMapa();
+      colocarTesoro();
+    });
+
+    crearMapa();
+    colocarTesoro();
+  </script>
+</body>
+</html>
